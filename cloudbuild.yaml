@@ -1,0 +1,42 @@
+steps:
+  # Build and push Flask backend to Google Cloud Run
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["build", "-t", "gcr.io/$PROJECT_ID/ecotrack-api:$COMMIT_SHA", "./backend"]
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["push", "gcr.io/$PROJECT_ID/ecotrack-api:$COMMIT_SHA"]
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "ecotrack-api"
+      - "--image"
+      - "gcr.io/$PROJECT_ID/ecotrack-api:$COMMIT_SHA"
+      - "--region"
+      - "us-central1"
+      - "--platform"
+      - "managed"
+      - "--allow-unauthenticated"
+
+  # Build and push React frontend to Google Cloud Run
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["build", "-t", "gcr.io/$PROJECT_ID/ecotrack-web:$COMMIT_SHA", "./frontend"]
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["push", "gcr.io/$PROJECT_ID/ecotrack-web:$COMMIT_SHA"]
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "ecotrack-web"
+      - "--image"
+      - "gcr.io/$PROJECT_ID/ecotrack-web:$COMMIT_SHA"
+      - "--region"
+      - "us-central1"
+      - "--platform"
+      - "managed"
+      - "--allow-unauthenticated"
+
+images:
+  - "gcr.io/$PROJECT_ID/ecotrack-api:$COMMIT_SHA"
+  - "gcr.io/$PROJECT_ID/ecotrack-web:$COMMIT_SHA"
