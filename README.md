@@ -1,0 +1,2 @@
+# ECOTRACK-AI-powered-personal-carbon-footprint-monitoring-and-sustainability
+EcoTrack is an AI-powered personal carbon footprint monitoring and sustainability platform designed to help individuals understand, track, and reduce their environmental impact. The application monitors carbon emissions generated through daily activities such as transportation, food consumption, electricity usage, and household activities. 
