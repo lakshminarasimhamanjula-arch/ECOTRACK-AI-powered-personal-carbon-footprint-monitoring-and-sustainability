@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidPositiveNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    // User profile document
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['email'])
+        && request.resource.data.email is string;
+      allow delete: if false;
+    }
+
+    // Carbon activities logged by the user
+    match /activities/{activityId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.category in ['transportation', 'food', 'energy']
+        && isValidPositiveNumber(request.resource.data.co2_kg)
+        && request.resource.data.date is string;
+      allow update: if isAuthenticated()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Personal carbon budgets
+    match /budgets/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && isValidPositiveNumber(request.resource.data.daily_limit_kg)
+        && isValidPositiveNumber(request.resource.data.weekly_limit_kg)
+        && isValidPositiveNumber(request.resource.data.monthly_limit_kg);
+      allow delete: if false;
+    }
+
+    // AI Recommendations snapshots
+    match /recommendations/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    // Achievement & streak state
+    match /achievements/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId);
+      allow delete: if false;
+    }
+  }
+}
